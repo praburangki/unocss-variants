@@ -25,8 +25,7 @@ function applyOverride(core: string | undefined, props?: AnyRecord): string | un
 
 const variantClassesScratch: Array<any> = [];
 const compoundClassesScratch: Array<any> = [];
-const compoundVariantBySlotScratch: Array<any> = [];
-const compoundSlotClassesScratch: Array<any> = [];
+const slotClassesScratch: Array<any> = [];
 
 function getCompleteProps(defaultVariants: AnyRecord, props?: AnyRecord, slotProps?: AnyRecord): AnyRecord {
   const result: AnyRecord = {};
@@ -135,26 +134,6 @@ function getVariantClassNames(variants: Array<CompiledVariant>, defaultVariants:
   return result;
 }
 
-function getVariantClassNamesBySlot(slotKey: string, variants: Array<CompiledVariant>, defaultVariants: AnyRecord, props?: AnyRecord, slotProps?: AnyRecord): Array<any> {
-  const result = variantClassesScratch;
-
-  result.length = 0;
-
-  for (let i = 0; i < variants.length; i++) {
-    const variantValue = getVariantValue(variants[i], defaultVariants, props, slotProps);
-    const value
-      = slotKey === 'base' && typeof variantValue === 'string'
-        ? variantValue
-        : variantValue && variantValue[slotKey];
-
-    if (value) {
-      result.push(value);
-    }
-  }
-
-  return result;
-}
-
 function getCompoundVariantClasses(compoundVariants: Array<CompiledCompoundVariant>, completeProps: AnyRecord): Array<any> {
   const result = compoundClassesScratch;
 
@@ -171,48 +150,6 @@ function getCompoundVariantClasses(compoundVariants: Array<CompiledCompoundVaria
     }
     if (compoundVariant.source.className) {
       result.push(compoundVariant.source.className);
-    }
-  }
-
-  return result;
-}
-
-function getCompoundVariantClassesBySlot(slotKey: string, compoundVariants: Array<CompiledCompoundVariant>, completeProps: AnyRecord): Array<any> {
-  const result = compoundVariantBySlotScratch;
-
-  result.length = 0;
-
-  for (let i = 0; i < compoundVariants.length; i++) {
-    const compoundVariant = compoundVariants[i];
-
-    if (!matchesConditions(compoundVariant, completeProps)) {
-      continue;
-    }
-
-    pushCompoundClassForSlot(result, slotKey, compoundVariant.source.class);
-    pushCompoundClassForSlot(result, slotKey, compoundVariant.source.className);
-  }
-
-  return result;
-}
-
-function getCompoundSlotClasses(compoundSlotsForKey: Array<CompiledCompoundSlot>, completeProps: AnyRecord): Array<any> {
-  const result = compoundSlotClassesScratch;
-
-  result.length = 0;
-
-  for (let i = 0; i < compoundSlotsForKey.length; i++) {
-    const compoundSlot = compoundSlotsForKey[i];
-
-    if (!matchesConditions(compoundSlot, completeProps)) {
-      continue;
-    }
-
-    if (compoundSlot.source.class) {
-      result.push(compoundSlot.source.class);
-    }
-    if (compoundSlot.source.className) {
-      result.push(compoundSlot.source.className);
     }
   }
 
@@ -270,7 +207,20 @@ function createVariantResolver(resolved: ResolvedOptions): RuntimeComponent {
 }
 
 type SlotsResult = Record<string, (slotProps?: AnyRecord) => string | undefined>;
-type SlotComputer = (propsRef?: AnyRecord, slotProps?: AnyRecord) => string | undefined;
+
+/**
+ * Prop-dependent values shared by every slot of one invocation, so each slot
+ * resolves its classes without redoing the work of the others.
+ */
+interface InvocationState {
+  /** Selected value of each compiled variant, before picking the slot's classes. */
+  variantValues: Array<any>;
+  /** `undefined` when the component has no compound variants or compound slots. */
+  completeProps: AnyRecord | undefined;
+  /** Match results by compound index, filled on first check. */
+  compoundVariantMatches: Array<boolean>;
+  compoundSlotMatches: Array<boolean>;
+}
 
 function hasSlotVariantOverride(slotProps: AnyRecord): boolean {
   for (const key of Object.keys(slotProps)) {
@@ -285,14 +235,81 @@ function hasSlotVariantOverride(slotProps: AnyRecord): boolean {
   return false;
 }
 
+/** A compound used by several slots is matched once per invocation through `matches`. */
+function isMatch(
+  compounds: Array<CompiledCompoundVariant>,
+  index: number,
+  matches: Array<boolean>,
+  completeProps: AnyRecord,
+): boolean {
+  let match = matches[index];
+
+  if (match === undefined) {
+    match = matchesConditions(compounds[index], completeProps);
+    matches[index] = match;
+  }
+
+  return match;
+}
+
+// Class values are read at call time (not at compile time) so in-place theme mutations apply.
+function pushCompoundVariantClasses(
+  result: Array<any>,
+  slotKey: string,
+  compoundVariants: Array<CompiledCompoundVariant>,
+  state: InvocationState,
+  completeProps: AnyRecord,
+): void {
+  for (let i = 0; i < compoundVariants.length; i++) {
+    if (!isMatch(compoundVariants, i, state.compoundVariantMatches, completeProps)) {
+      continue;
+    }
+
+    const { source } = compoundVariants[i];
+
+    pushCompoundClassForSlot(result, slotKey, source.class);
+    pushCompoundClassForSlot(result, slotKey, source.className);
+  }
+}
+
+function pushCompoundSlotClasses(
+  result: Array<any>,
+  indexes: Array<number>,
+  compoundSlots: Array<CompiledCompoundSlot>,
+  state: InvocationState,
+  completeProps: AnyRecord,
+): void {
+  for (let i = 0; i < indexes.length; i++) {
+    const index = indexes[i];
+
+    if (!isMatch(compoundSlots, index, state.compoundSlotMatches, completeProps)) {
+      continue;
+    }
+
+    const { source } = compoundSlots[index];
+
+    if (source.class) {
+      result.push(source.class);
+    }
+    if (source.className) {
+      result.push(source.className);
+    }
+  }
+}
+
 function createSlotsResolver(resolved: ResolvedOptions): RuntimeComponent {
   const { defaultVariants, deferredError, slots } = resolved;
 
-  let keys: Array<string> | null = null;
-  let slotComputers: Array<SlotComputer> | null = null;
+  let slotKeys: Array<string> | null = null;
+  /** Positions in `compoundSlots` of the entries targeting each slot, by slot position. */
+  let compoundSlotIndexes: Array<Array<number>> = EMPTY_ARRAY;
+  let variants: Array<CompiledVariant> = EMPTY_ARRAY;
+  let compoundVariants: Array<CompiledCompoundVariant> = EMPTY_ARRAY;
+  let compoundSlots: Array<CompiledCompoundSlot> = EMPTY_ARRAY;
+  let hasCompounds = false;
 
   const ensureCompiled = () => {
-    if (keys !== null) {
+    if (slotKeys !== null) {
       return;
     }
 
@@ -306,62 +323,91 @@ function createSlotsResolver(resolved: ResolvedOptions): RuntimeComponent {
       compileResolvedOptions(resolved);
     }
 
-    const variants = resolved.compiledVariants!;
-    const compoundVariants = resolved.compiledCompoundVariants!;
-    const compoundSlots = resolved.compiledCompoundSlots!;
+    variants = resolved.compiledVariants!;
+    compoundVariants = resolved.compiledCompoundVariants!;
+    compoundSlots = resolved.compiledCompoundSlots!;
+    hasCompounds = compoundVariants.length > 0 || compoundSlots.length > 0;
+
     const compoundSlotsBySlot = resolved.compiledCompoundSlotsBySlot!;
-    const slotKeys = resolved.slotKeys!;
-    const hasCompounds = compoundVariants.length > 0 || compoundSlots.length > 0;
-    const computers: Array<SlotComputer> = Array.from({ length: slotKeys.length });
+    const keys = resolved.slotKeys!;
 
-    for (let i = 0; i < slotKeys.length; i++) {
-      const slotKey = slotKeys[i];
-      const compoundSlotsForKey = compoundSlotsBySlot[slotKey] ?? EMPTY_ARRAY;
+    compoundSlotIndexes = keys.map((slotKey) =>
+      (compoundSlotsBySlot[slotKey] ?? EMPTY_ARRAY).map((compoundSlot) => compoundSlots.indexOf(compoundSlot)),
+    );
+    slotKeys = keys;
+  };
 
-      computers[i] = (propsRef, slotProps) => {
-        const completeProps = hasCompounds
-          ? getCompleteProps(defaultVariants, propsRef, slotProps)
-          : undefined;
-        const compoundVariantClasses = completeProps
-          ? getCompoundVariantClassesBySlot(slotKey, compoundVariants, completeProps)
-          : undefined;
-        const compoundSlotClasses = completeProps
-          ? getCompoundSlotClasses(compoundSlotsForKey, completeProps)
-          : undefined;
+  // Reads every prop the slots depend on, so later slot reads never touch `props` again.
+  const createState = (props?: AnyRecord, slotProps?: AnyRecord): InvocationState => {
+    const variantValues: Array<any> = [];
 
-        return cx(
-          slots[slotKey],
-          getVariantClassNamesBySlot(slotKey, variants, defaultVariants, propsRef, slotProps),
-          compoundVariantClasses,
-          compoundSlotClasses,
-        );
-      };
+    for (let i = 0; i < variants.length; i++) {
+      variantValues.push(getVariantValue(variants[i], defaultVariants, props, slotProps));
     }
 
-    keys = slotKeys;
-    slotComputers = computers;
+    return {
+      variantValues,
+      completeProps: hasCompounds ? getCompleteProps(defaultVariants, props, slotProps) : undefined,
+      compoundVariantMatches: [],
+      compoundSlotMatches: [],
+    };
+  };
+
+  const computeSlot = (slot: number, state: InvocationState): string | undefined => {
+    const slotKey = slotKeys![slot];
+    const { variantValues, completeProps } = state;
+    const result = slotClassesScratch;
+
+    result.length = 0;
+    result.push(slots[slotKey]);
+
+    for (let i = 0; i < variantValues.length; i++) {
+      const variantValue = variantValues[i];
+      const value
+        = slotKey === 'base' && typeof variantValue === 'string'
+          ? variantValue
+          : variantValue && variantValue[slotKey];
+
+      if (value) {
+        result.push(value);
+      }
+    }
+
+    if (completeProps) {
+      pushCompoundVariantClasses(result, slotKey, compoundVariants, state, completeProps);
+      pushCompoundSlotClasses(result, compoundSlotIndexes[slot], compoundSlots, state, completeProps);
+    }
+
+    return cx(result);
+  };
+
+  const createSlotFunction = (slot: number, state: InvocationState, props?: AnyRecord) => {
+    let core: string | undefined;
+    let computed = false;
+
+    return (slotProps?: AnyRecord) => {
+      // Slot-level variant props change the classes, so they never share the cached result.
+      if (slotProps != null && hasSlotVariantOverride(slotProps)) {
+        return applyOverride(computeSlot(slot, createState(props, slotProps)), slotProps);
+      }
+
+      // Resolved on first read: a render rarely reads every slot.
+      if (!computed) {
+        core = computeSlot(slot, state);
+        computed = true;
+      }
+
+      return applyOverride(core, slotProps);
+    };
   };
 
   const createSlotsResult = (props?: AnyRecord): SlotsResult => {
-    const slotKeys = keys!;
-    const computers = slotComputers!;
+    const keys = slotKeys!;
+    const state = createState(props);
     const result: SlotsResult = {};
 
-    for (let i = 0; i < slotKeys.length; i++) {
-      const compute = computers[i];
-      // Capture parent props for this result instance (not shared mutable state).
-      const core = compute(props);
-
-      result[slotKeys[i]] = (slotProps) => {
-        if (slotProps == null) {
-          return core;
-        }
-        if (!hasSlotVariantOverride(slotProps)) {
-          return applyOverride(core, slotProps);
-        }
-
-        return applyOverride(compute(props, slotProps), slotProps);
-      };
+    for (let i = 0; i < keys.length; i++) {
+      result[keys[i]] = createSlotFunction(i, state, props);
     }
 
     return result;

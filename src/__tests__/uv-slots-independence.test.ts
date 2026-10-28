@@ -295,4 +295,94 @@ describe('uv slots independence (#304)', () => {
     expect(menu().title()).toHaveClass(['title-base', 'line-clamp-2']);
     expect(menu().title()).not.toHaveClass(['truncate']);
   });
+
+  it('slots resolved after the call use the props passed to the call', () => {
+    const menu = uv({
+      slots: {
+        root: 'root',
+        title: 'title',
+      },
+      variants: {
+        color: {
+          primary: { root: 'root-p', title: 'title-p' },
+          secondary: { root: 'root-s', title: 'title-s' },
+        },
+      },
+      compoundVariants: [{ color: 'primary', class: { title: 'compound-p' } }],
+    });
+    const props: { color: 'primary' | 'secondary' } = { color: 'primary' };
+    const result = menu(props);
+
+    props.color = 'secondary';
+
+    expect(result.root()).toHaveClass(['root', 'root-p']);
+    expect(result.title()).toHaveClass(['title', 'title-p', 'compound-p']);
+  });
+
+  it('a compound shared by several slots applies to each slot in any read order', () => {
+    const menu = uv({
+      slots: {
+        root: 'root',
+        title: 'title',
+        icon: 'icon',
+      },
+      variants: {
+        color: {
+          primary: {},
+          secondary: {},
+        },
+        active: {
+          true: {},
+        },
+      },
+      compoundVariants: [
+        { color: 'primary', active: true, class: { root: 'root-pa', icon: 'icon-pa' } },
+        { color: 'secondary', class: { title: 'title-s', icon: 'icon-s' } },
+      ],
+      compoundSlots: [
+        { slots: ['title', 'icon'], active: true, class: 'shared-active' },
+      ],
+    });
+
+    const forward = menu({ color: 'primary', active: true });
+    const backward = menu({ color: 'primary', active: true });
+    const expected = {
+      root: ['root', 'root-pa'],
+      title: ['title', 'shared-active'],
+      icon: ['icon', 'icon-pa', 'shared-active'],
+    };
+
+    for (const slot of ['root', 'title', 'icon'] as const) {
+      expect(forward[slot]()).toHaveClass(expected[slot]);
+    }
+    for (const slot of ['icon', 'title', 'root'] as const) {
+      expect(backward[slot]()).toHaveClass(expected[slot]);
+    }
+  });
+
+  it('slot-level variant props do not leak into the other slots of the result', () => {
+    const menu = uv({
+      slots: {
+        root: 'root',
+        icon: 'icon',
+      },
+      variants: {
+        color: {
+          primary: {},
+          secondary: {},
+        },
+      },
+      compoundVariants: [
+        { color: 'primary', class: { root: 'root-p', icon: 'icon-p' } },
+        { color: 'secondary', class: { root: 'root-s', icon: 'icon-s' } },
+      ],
+    });
+    const result = menu({ color: 'primary' });
+
+    expect(result.icon({ color: 'secondary' })).toHaveClass(['icon', 'icon-s']);
+    expect(result.root()).toHaveClass(['root', 'root-p']);
+    expect(result.icon()).toHaveClass(['icon', 'icon-p']);
+    expect(result.root({ color: 'secondary' })).toHaveClass(['root', 'root-s']);
+    expect(result.root()).toHaveClass(['root', 'root-p']);
+  });
 });

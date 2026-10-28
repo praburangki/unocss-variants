@@ -2,7 +2,7 @@
   "name": "unocss-variants",
   "type": "module",
   "version": "1.6.1",
-  "packageManager": "pnpm@12.4.2",
+  "packageManager": "pnpm@12.15.0",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
@@ -35,22 +35,21 @@
     "update:deps": "pnpx taze major -wIrl"
   },
   "dependencies": {
-    "@vinicunca/perkakas": "^1.16.0"
+    "@vinicunca/perkakas": "^1.19.1"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.2",
-    "@commitlint/config-conventional": "^21.2.2",
-    "@types/node": "^26.6.1",
-    "@vinicunca/eslint-config": "6.0.0",
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@types/node": "^26.6.5",
+    "@vinicunca/eslint-config": "6.2.0",
     "bumpp": "^12.3.0",
-    "eslint": "^10.10.0",
+    "eslint": "^10.13.0",
     "nano-staged": "^1.0.2",
     "simple-git-hooks": "^2.14.0",
-    "taze": "^21.1.0",
-    "tsdown": "^0.22.14",
+    "taze": "^21.3.0",
+    "tsdown": "^0.23.3",
     "typescript": "^6.0.3",
-    "unocss": "^66.10.5",
-    "vitest": "^5.0.1"
+    "vitest": "^5.0.5"
   },
   "commitlint": {
     "extends": [
