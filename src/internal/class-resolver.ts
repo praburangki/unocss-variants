@@ -109,7 +109,7 @@ function matchesConditions(compound: CompiledCompoundVariant, completeProps: Any
 }
 
 function pushCompoundClassForSlot(result: Array<any>, slotKey: string, classValue: any): void {
-  if (typeof classValue === 'string') {
+  if (typeof classValue === 'string' || Array.isArray(classValue)) {
     if (slotKey === 'base') {
       result.push(classValue);
     }
@@ -347,7 +347,9 @@ function createSlotsResolver(resolved: ResolvedOptions): RuntimeComponent {
 
     return {
       variantValues,
-      completeProps: hasCompounds ? getCompleteProps(defaultVariants, props, slotProps) : undefined,
+      completeProps: hasCompounds
+        ? getCompleteProps(defaultVariants, props, slotProps)
+        : undefined,
       compoundVariantMatches: [],
       compoundSlotMatches: [],
     };
@@ -364,8 +366,8 @@ function createSlotsResolver(resolved: ResolvedOptions): RuntimeComponent {
     for (let i = 0; i < variantValues.length; i++) {
       const variantValue = variantValues[i];
       const value
-        = slotKey === 'base' && typeof variantValue === 'string'
-          ? variantValue
+        = typeof variantValue === 'string' || Array.isArray(variantValue)
+          ? slotKey === 'base' && variantValue
           : variantValue && variantValue[slotKey];
 
       if (value) {
@@ -434,7 +436,9 @@ export function createClassResolver(resolved: ResolvedOptions): RuntimeComponent
   // Defer slots/variants resolver setup until first call so tv() construction stays cheap.
   return ((props?: AnyRecord): RuntimeResult => {
     resolver
-      ??= resolved.mode === 'slots' ? createSlotsResolver(resolved) : createVariantResolver(resolved);
+      ??= resolved.mode === 'slots'
+        ? createSlotsResolver(resolved)
+        : createVariantResolver(resolved);
 
     return resolver(props);
   }) as RuntimeComponent;

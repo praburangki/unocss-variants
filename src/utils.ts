@@ -3,6 +3,7 @@ import type { CnOptions, CnReturn } from './types';
 import { joinClassValue } from './internal/join-class-value';
 
 const SPACE_REGEX = /\s+/g;
+const EXTRA_WHITESPACE_REGEX = /^\s|\s$|[^\S ]| {2}/;
 
 function removeExtraSpaces(str: string): string {
   if (typeof str !== 'string' || !str) {
@@ -12,42 +13,6 @@ function removeExtraSpaces(str: string): string {
   return str.replace(SPACE_REGEX, ' ').trim();
 }
 
-/** Dirty leading/trailing/doubled/non-space whitespace on the final joined string. */
-function stringNeedsNormalize(str: string): boolean {
-  const len = str.length;
-
-  if (len === 0) {
-    return false;
-  }
-
-  const first = str.charCodeAt(0);
-  const last = str.charCodeAt(len - 1);
-
-  if (
-    first === 32
-    || last === 32
-    || (first >= 9 && first <= 13)
-    || first === 160
-    || (last >= 9 && last <= 13)
-    || last === 160
-  ) {
-    return true;
-  }
-
-  for (let i = 0; i < len; i++) {
-    const code = str.charCodeAt(i);
-
-    if ((code >= 9 && code <= 13) || code === 160) {
-      return true;
-    }
-    if (code === 32 && i + 1 < len && str.charCodeAt(i + 1) === 32) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
 export function cx<T extends CnOptions>(...classnames: T): CnReturn {
   const result = joinClassValue(classnames as Array<JoinClassValue>);
 
@@ -55,7 +20,9 @@ export function cx<T extends CnOptions>(...classnames: T): CnReturn {
     return undefined;
   }
 
-  return stringNeedsNormalize(result) ? removeExtraSpaces(result) : result;
+  return EXTRA_WHITESPACE_REGEX.test(result)
+    ? removeExtraSpaces(result)
+    : result;
 }
 
 export function falsyToString<T>(value: T): T | string {

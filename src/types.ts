@@ -9,6 +9,9 @@ type UvBaseName = 'base';
 type UvSlots = Record<string, ClassValue> | undefined;
 type UvVariantsShape = Record<string, Record<string, unknown>> | undefined;
 
+// Defer inference without requiring TypeScript 5.4's intrinsic in consumer declarations.
+type NoInfer<T> = [T][T extends unknown ? 0 : never];
+
 export interface UvReturnTypeLike<V extends UvVariantsShape, S extends UvSlots> {
   (...args: Array<any>): any;
   variants: V;
@@ -40,9 +43,7 @@ interface CnClassDictionary {
 export type CnOptions = Array<CnClassValue>;
 export type CnReturn = string | undefined;
 
-type UvSlotsWithBase<S extends UvSlots, B extends ClassValue>
-  = | keyof S
-    | (B extends undefined ? never : UvBaseName);
+type UvSlotsWithBase<S extends UvSlots, _B extends ClassValue> = keyof S | UvBaseName;
 
 type SlotsClassValue<S extends UvSlots, B extends ClassValue> = {
   [K in UvSlotsWithBase<S, B>]?: ClassValue;
@@ -77,27 +78,30 @@ export type UvCompoundVariants<
   S extends UvSlots,
   B extends ClassValue,
   EV extends UvVariantsShape,
-  _ES extends UvSlots,
+  ES extends UvSlots,
 > = Array<
   {
     [K in keyof V | keyof EV]?:
       | VariantValueWithBooleanUndefined<V, K>
       | VariantValueWithBooleanUndefined<EV, K>
-      | (K extends keyof V ? Array<VariantValueWithBooleanUndefined<V, K>> : never);
-  } & ClassProp<SlotsClassValue<S, B> | ClassValue>
+      | Array<VariantValueWithBooleanUndefined<V, K> | VariantValueWithBooleanUndefined<EV, K>>;
+  } & ClassProp<SlotsClassValue<UvMergedSlots<S, ES>, B> | ClassValue>
 >;
 
 export type UvCompoundSlots<
   V extends UvVariantsShape,
   S extends UvSlots,
   B extends ClassValue,
+  EV extends UvVariantsShape = undefined,
+  ES extends UvSlots = undefined,
 > = Array<
   {
-    slots: Array<UvSlotsWithBase<S, B>>;
+    slots: Array<UvSlotsWithBase<UvMergedSlots<S, ES>, B>>;
   } & {
-    [K in keyof V]?:
+    [K in keyof V | keyof EV]?:
       | VariantValueWithBooleanUndefined<V, K>
-      | Array<VariantValueWithBooleanUndefined<V, K>>;
+      | VariantValueWithBooleanUndefined<EV, K>
+      | Array<VariantValueWithBooleanUndefined<V, K> | VariantValueWithBooleanUndefined<EV, K>>;
   } & ClassProp
 >;
 
@@ -157,7 +161,7 @@ export interface UvReturnProps<
   variants: UvMergedVariants<V, EV>;
   defaultVariants: UvDefaultVariants<V, S, EV, ES>;
   compoundVariants: UvCompoundVariants<V, S, B, EV, ES>;
-  compoundSlots: UvCompoundSlots<V, S, B>;
+  compoundSlots: UvCompoundSlots<V, S, B, EV, ES>;
   variantKeys: UvVariantKeys<UvMergedVariants<V, EV>, UvMergedSlots<S, ES>>;
 }
 
@@ -226,7 +230,7 @@ export type Uv = <
   /**
    * Compound slots allow you to apply classes to multiple slots at once.
    */
-  compoundSlots?: UvCompoundSlots<V, S, B>;
+  compoundSlots?: UvCompoundSlots<NoInfer<V>, NoInfer<S>, B, NoInfer<EV>, NoInfer<ES>>;
   /**
    * Default variants allow you to set default variants for a component.
    * @see https://vinicunca.dev/unocss-variants/variants#default-variants

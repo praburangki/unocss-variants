@@ -143,6 +143,7 @@ temp/
 .output
 .firebase
 schema-extract.json
+.benchmark/
 
 # Nuxt dev/build outputs
 .output

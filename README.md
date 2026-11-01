@@ -23,6 +23,11 @@ button({ color: 'secondary' });
 
 Classes are **never merged**. Resolve conflicts with an UnoCSS `uv` layer and the `uno-layer-uv:` prefix.
 
+## Benchmarks
+
+Run `pnpm benchmark --baseline-ref HEAD` to compare the working tree with the
+current commit. See [benchmark methodology and commands](benchmark/README.md).
+
 ## Install
 
 ```bash

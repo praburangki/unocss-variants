@@ -31,8 +31,7 @@
     "release": "bumpp -r",
     "benchmark": "pnpm build && node benchmark/run.mjs",
     "test": "vitest run --config .config/vitest.config.ts",
-    "test:watch": "vitest --config .config/vitest.config.ts",
-    "update:deps": "pnpx taze major -wIrl"
+    "test:watch": "vitest --config .config/vitest.config.ts"
   },
   "dependencies": {
     "@vinicunca/perkakas": "^1.19.1"
@@ -46,7 +45,6 @@
     "eslint": "^10.13.0",
     "nano-staged": "^1.0.2",
     "simple-git-hooks": "^2.14.0",
-    "taze": "^21.3.0",
     "tsdown": "^0.23.3",
     "typescript": "^6.0.3",
     "vitest": "^5.0.5"
