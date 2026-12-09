@@ -27,6 +27,23 @@ const variantClassesScratch: Array<any> = [];
 const compoundClassesScratch: Array<any> = [];
 const slotClassesScratch: Array<any> = [];
 
+/**
+ * `record[key]`, with inherited `Object.prototype` members read as unset, so a
+ * variant named `toString` or `constructor` resolves like any other. Only
+ * function values pay the own-property check.
+ */
+function readOwn(record: AnyRecord | null | undefined, key: string): any {
+  if (record == null) {
+    return undefined;
+  }
+
+  const value = record[key];
+
+  return typeof value === 'function' && !Object.hasOwn(record, key)
+    ? undefined
+    : value;
+}
+
 function getCompleteProps(defaultVariants: AnyRecord, props?: AnyRecord, slotProps?: AnyRecord): AnyRecord {
   const result: AnyRecord = {};
 
@@ -53,17 +70,44 @@ function getCompleteProps(defaultVariants: AnyRecord, props?: AnyRecord, slotPro
   return result;
 }
 
-const isNullishOrFalse = (value: any): boolean => value == null || value === false;
+/**
+ * Option key a variant value selects: `false` / `"false"` / `""` / `null` /
+ * unset select `"false"`, `true` selects `"true"`, `1` selects `"1"`.
+ */
+const toOptionKey = (value: unknown): string => `${falsyToString(value) || 'false'}`;
+
+function isOptionValue(value: unknown): boolean {
+  if (value == null) {
+    return true;
+  }
+
+  const type = typeof value;
+
+  return type === 'string' || type === 'boolean' || type === 'number';
+}
+
+/** Compound conditions compare primitives by option key, the same way a variant picks its option. */
+function matchesOptionValue(expected: unknown, actual: unknown): boolean {
+  if (expected === actual) {
+    return true;
+  }
+
+  // A non-empty string is its own option key, so two different ones never match.
+  // Only `""` normalizes (to `"false"`), so it takes the slow path.
+  if (typeof expected === 'string' && typeof actual === 'string' && expected && actual) {
+    return false;
+  }
+
+  return isOptionValue(expected) && isOptionValue(actual) && toOptionKey(expected) === toOptionKey(actual);
+}
 
 function matchesCompoundValue(expected: any, actual: any): boolean {
   if (!Array.isArray(expected)) {
-    return expected === actual || (isNullishOrFalse(expected) && isNullishOrFalse(actual));
+    return matchesOptionValue(expected, actual);
   }
 
   for (let i = 0; i < expected.length; i++) {
-    const expectedValue = expected[i];
-
-    if (expectedValue === actual || (isNullishOrFalse(expectedValue) && isNullishOrFalse(actual))) {
+    if (matchesOptionValue(expected[i], actual)) {
       return true;
     }
   }
@@ -76,7 +120,7 @@ function getVariantValue(variant: CompiledVariant, defaultVariants: AnyRecord, p
     return null;
   }
 
-  const variantProp = slotProps?.[variant.key] ?? props?.[variant.key];
+  const variantProp = readOwn(slotProps, variant.key) ?? readOwn(props, variant.key);
 
   if (variantProp === null) {
     return null;
@@ -88,8 +132,7 @@ function getVariantValue(variant: CompiledVariant, defaultVariants: AnyRecord, p
     return null;
   }
 
-  const defaultVariantProp = defaultVariants?.[variant.key];
-  const key = variantKey ?? falsyToString(defaultVariantProp);
+  const key = variantKey ?? falsyToString(readOwn(defaultVariants, variant.key));
 
   return variant.values[key || 'false'];
 }
@@ -100,7 +143,7 @@ function matchesConditions(compound: CompiledCompoundVariant, completeProps: Any
   for (let i = 0; i < conditionKeys.length; i++) {
     const key = conditionKeys[i];
 
-    if (!matchesCompoundValue(source[key], completeProps[key])) {
+    if (!matchesCompoundValue(source[key], readOwn(completeProps, key))) {
       return false;
     }
   }
@@ -332,8 +375,7 @@ function createSlotsResolver(resolved: ResolvedOptions): RuntimeComponent {
     const keys = resolved.slotKeys!;
 
     compoundSlotIndexes = keys.map((slotKey) =>
-      (compoundSlotsBySlot[slotKey] ?? EMPTY_ARRAY).map((compoundSlot) => compoundSlots.indexOf(compoundSlot)),
-    );
+      (compoundSlotsBySlot[slotKey] ?? EMPTY_ARRAY).map((compoundSlot) => compoundSlots.indexOf(compoundSlot)));
     slotKeys = keys;
   };
 
