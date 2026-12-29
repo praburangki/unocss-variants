@@ -13,10 +13,10 @@ export interface CompiledCompoundVariant {
 
 export type CompiledCompoundSlot = CompiledCompoundVariant;
 
-export type RuntimeResult
-  = | string
-    | undefined
-    | Record<string, (slotProps?: AnyRecord) => string | undefined>;
+export type RuntimeResult =
+  | string
+  | undefined
+  | Record<string, (slotProps?: AnyRecord) => string | undefined>;
 
 export interface RuntimeComponent {
   (props?: AnyRecord): RuntimeResult;

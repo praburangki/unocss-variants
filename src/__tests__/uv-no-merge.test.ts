@@ -131,10 +131,20 @@ describe('uv (no class merging)', () => {
 
   it('handles arrays of classes', () => {
     const button = uv({
-      base: ['px-4', 'py-2', ['rounded', ['bg-blue-500']]],
+      base: [
+        'px-4',
+        'py-2',
+        [
+          'rounded',
+          ['bg-blue-500'],
+        ],
+      ],
       variants: {
         size: {
-          sm: ['text-sm', ['px-2', 'py-1']],
+          sm: [
+            'text-sm',
+            ['px-2', 'py-1'],
+          ],
         },
       },
     });

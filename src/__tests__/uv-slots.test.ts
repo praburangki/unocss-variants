@@ -241,7 +241,12 @@ describe('uv (slots)', () => {
       size: 'md',
     });
 
-    expect(base()).toHaveClass(['text-3xl', 'font-bold', 'underline', 'color--secondary-base']);
+    expect(base()).toHaveClass([
+      'text-3xl',
+      'font-bold',
+      'underline',
+      'color--secondary-base',
+    ]);
     expect(title()).toHaveClass(['text-2xl', 'size--md-title', 'color--secondary-title']);
     expect(item()).toHaveClass(['text-xl', 'color--secondary-item', 'enabled--item']);
     expect(list()).toHaveClass(['list-none', 'color--secondary-list']);

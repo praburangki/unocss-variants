@@ -52,7 +52,12 @@ describe('uv.extend (slots)', () => {
     expect(one().base()).toHaveClass(['bg-red', 'w-full', 'flex']);
     expect(one().child()).toHaveClass(['rounded', 'bg-blue-500', 'flex']);
     expect(two().base()).toHaveClass(['bg-red', 'w-full', 'flex']);
-    expect(two().child()).toHaveClass(['rounded', 'bg-blue-500', 'bg-green-500', 'flex']);
+    expect(two().child()).toHaveClass([
+      'rounded',
+      'bg-blue-500',
+      'bg-green-500',
+      'flex',
+    ]);
   });
 
   it('merges compoundSlots across multiple extend levels', () => {

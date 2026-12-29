@@ -14,7 +14,12 @@ describe('uv.extend', () => {
     });
 
     const result = h1();
-    const expectedResult = ['text-3xl', 'font-bold', 'text-base', 'text-green-500'];
+    const expectedResult = [
+      'text-3xl',
+      'font-bold',
+      'text-base',
+      'text-green-500',
+    ];
 
     expect(result).toHaveClass(expectedResult);
   });
@@ -98,7 +103,13 @@ describe('uv.extend', () => {
       color: 'red',
     });
 
-    const expectedResult = ['text-3xl', 'font-bold', 'text-green-500', 'text-base', 'color--red'];
+    const expectedResult = [
+      'text-3xl',
+      'font-bold',
+      'text-green-500',
+      'text-base',
+      'color--red',
+    ];
 
     expect(result).toHaveClass(expectedResult);
 
@@ -106,7 +117,13 @@ describe('uv.extend', () => {
       color: 'blue',
     });
 
-    const expectedResult2 = ['text-3xl', 'font-bold', 'text-green-500', 'text-base', 'color--blue'];
+    const expectedResult2 = [
+      'text-3xl',
+      'font-bold',
+      'text-green-500',
+      'text-base',
+      'color--blue',
+    ];
 
     expect(result2).toHaveClass(expectedResult2);
 

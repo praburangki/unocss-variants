@@ -43,8 +43,18 @@ const chipConfig = {
   },
 };
 
-const warningSoft = ['chip', 'chip--warning', 'chip--sm', 'chip--soft'] as const;
-const successPrimary = ['chip', 'chip--success', 'chip--sm', 'chip--primary'] as const;
+const warningSoft = [
+  'chip',
+  'chip--warning',
+  'chip--sm',
+  'chip--soft',
+] as const;
+const successPrimary = [
+  'chip',
+  'chip--success',
+  'chip--sm',
+  'chip--primary',
+] as const;
 
 describe('uv slots independence (#304)', () => {
   it('interleaved calls keep independent results', () => {
@@ -250,7 +260,12 @@ describe('uv slots independence (#304)', () => {
           secondary: { root: 'root-s', title: 'title-s' },
         },
       },
-      compoundVariants: [{ color: 'primary', class: { title: 'compound-old' } }],
+      compoundVariants: [
+        {
+          color: 'primary',
+          class: { title: 'compound-old' },
+        },
+      ],
       defaultVariants: { color: 'primary' },
     });
 
@@ -308,7 +323,12 @@ describe('uv slots independence (#304)', () => {
           secondary: { root: 'root-s', title: 'title-s' },
         },
       },
-      compoundVariants: [{ color: 'primary', class: { title: 'compound-p' } }],
+      compoundVariants: [
+        {
+          color: 'primary',
+          class: { title: 'compound-p' },
+        },
+      ],
     });
     const props: { color: 'primary' | 'secondary' } = { color: 'primary' };
     const result = menu(props);
@@ -336,11 +356,22 @@ describe('uv slots independence (#304)', () => {
         },
       },
       compoundVariants: [
-        { color: 'primary', active: true, class: { root: 'root-pa', icon: 'icon-pa' } },
-        { color: 'secondary', class: { title: 'title-s', icon: 'icon-s' } },
+        {
+          color: 'primary',
+          active: true,
+          class: { root: 'root-pa', icon: 'icon-pa' },
+        },
+        {
+          color: 'secondary',
+          class: { title: 'title-s', icon: 'icon-s' },
+        },
       ],
       compoundSlots: [
-        { slots: ['title', 'icon'], active: true, class: 'shared-active' },
+        {
+          slots: ['title', 'icon'],
+          active: true,
+          class: 'shared-active',
+        },
       ],
     });
 
@@ -373,8 +404,14 @@ describe('uv slots independence (#304)', () => {
         },
       },
       compoundVariants: [
-        { color: 'primary', class: { root: 'root-p', icon: 'icon-p' } },
-        { color: 'secondary', class: { root: 'root-s', icon: 'icon-s' } },
+        {
+          color: 'primary',
+          class: { root: 'root-p', icon: 'icon-p' },
+        },
+        {
+          color: 'secondary',
+          class: { root: 'root-s', icon: 'icon-s' },
+        },
       ],
     });
     const result = menu({ color: 'primary' });

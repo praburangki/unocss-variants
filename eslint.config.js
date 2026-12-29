@@ -10,9 +10,12 @@ export default vinicuncaESLint(
       'src/index.d.ts',
     ],
     rules: {
-      'ts/no-empty-object-type': ['error', {
-        allowObjectTypes: 'always',
-      }],
+      'ts/no-empty-object-type': [
+        'error',
+        {
+          allowObjectTypes: 'always',
+        },
+      ],
     },
   },
   {

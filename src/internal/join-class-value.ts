@@ -9,15 +9,15 @@ export interface ClassDictionary {
   [className: string]: any;
 }
 
-export type JoinClassValue
-  = | string
-    | number
-    | bigint
-    | boolean
-    | null
-    | undefined
-    | Array<JoinClassValue>
-    | ClassDictionary;
+export type JoinClassValue =
+  | string
+  | number
+  | bigint
+  | boolean
+  | null
+  | undefined
+  | Array<JoinClassValue>
+  | ClassDictionary;
 
 const isArray = Array.isArray;
 
@@ -57,7 +57,9 @@ export function joinClassValue(value: JoinClassValue): string {
         continue;
       }
 
-      const resolved = typeof item === 'string' ? item : joinClassValue(item);
+      const resolved = typeof item === 'string'
+        ? item
+        : joinClassValue(item);
 
       if (resolved) {
         if (result) {

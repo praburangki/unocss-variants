@@ -2,7 +2,9 @@ import { isString } from '@vinicunca/perkakas';
 import { expect } from 'vitest';
 
 function parseClasses(result: string | Array<string>) {
-  return (isString(result) ? result.split(' ') : result).slice().sort();
+  return (isString(result)
+    ? result.split(' ')
+    : result).slice().sort();
 }
 
 expect.extend({

@@ -5,16 +5,31 @@ import { uv } from '../index';
 describe('uv', () => {
   it('flattens nested class arrays', () => {
     const menu = uv({
-      base: ['base--styles-1', ['base--styles-2', ['base--styles-3']]],
+      base: [
+        'base--styles-1',
+        [
+          'base--styles-2',
+          ['base--styles-3'],
+        ],
+      ],
       slots: {
-        item: ['slots--item-1', ['slots--item-2', ['slots--item-3']]],
+        item: [
+          'slots--item-1',
+          [
+            'slots--item-2',
+            ['slots--item-3'],
+          ],
+        ],
       },
       variants: {
         color: {
           primary: {
             item: [
               'item--color--primary-1',
-              ['item--color--primary-2', ['item--color--primary-3']],
+              [
+                'item--color--primary-2',
+                ['item--color--primary-3'],
+              ],
             ],
           },
         },
@@ -24,8 +39,20 @@ describe('uv', () => {
     const popover = uv({
       variants: {
         isOpen: {
-          true: ['isOpen--true-1', ['isOpen--true-2', ['isOpen--true-3']]],
-          false: ['isOpen--false-1', ['isOpen--false-2', ['isOpen--false-3']]],
+          true: [
+            'isOpen--true-1',
+            [
+              'isOpen--true-2',
+              ['isOpen--true-3'],
+            ],
+          ],
+          false: [
+            'isOpen--false-1',
+            [
+              'isOpen--false-2',
+              ['isOpen--false-3'],
+            ],
+          ],
         },
       },
     });
@@ -84,7 +111,12 @@ describe('uv', () => {
       color: 'blue',
     });
 
-    const expectedResult = ['text-3xl', 'text-5xl', 'font-bold', 'text-blue-500'];
+    const expectedResult = [
+      'text-3xl',
+      'text-5xl',
+      'font-bold',
+      'text-blue-500',
+    ];
 
     expect(result).toHaveClass(expectedResult);
   });
@@ -141,20 +173,38 @@ describe('uv', () => {
         isBig: true,
         color: 'red',
       }),
-    ).toHaveClass(['text-3xl', 'text-5xl', 'font-bold', 'text-red-500', 'bg-red-500']);
+    ).toHaveClass([
+      'text-3xl',
+      'text-5xl',
+      'font-bold',
+      'text-red-500',
+      'bg-red-500',
+    ]);
 
     expect(
       h1({
         isBig: false,
         color: 'red',
       }),
-    ).toHaveClass(['text-3xl', 'text-2xl', 'font-bold', 'text-red-500', 'underline']);
+    ).toHaveClass([
+      'text-3xl',
+      'text-2xl',
+      'font-bold',
+      'text-red-500',
+      'underline',
+    ]);
 
     expect(
       h1({
         color: 'red',
       }),
-    ).toHaveClass(['text-3xl', 'text-2xl', 'font-bold', 'text-red-500', 'underline']);
+    ).toHaveClass([
+      'text-3xl',
+      'text-2xl',
+      'font-bold',
+      'text-red-500',
+      'underline',
+    ]);
   });
 
   it('treats missing boolean variants as false in compoundVariants', () => {
@@ -252,7 +302,13 @@ describe('uv', () => {
       base: 'text-3xl font-bold text-blue-400 text-xl text-blue-200',
     });
 
-    const expectedResult = ['text-3xl', 'font-bold', 'text-blue-400', 'text-xl', 'text-blue-200'];
+    const expectedResult = [
+      'text-3xl',
+      'font-bold',
+      'text-blue-400',
+      'text-xl',
+      'text-blue-200',
+    ];
 
     expect(h1()).toHaveClass(expectedResult);
   });
@@ -456,7 +512,9 @@ describe('uv', () => {
         },
       },
       defaultVariants: { color: 'red' },
-      compoundVariants: [{ color: 'red', className: 'font-bold' }],
+      compoundVariants: [
+        { color: 'red', className: 'font-bold' },
+      ],
     });
 
     expect(button()).toBe('base text-red-500 font-bold');
@@ -472,7 +530,9 @@ describe('uv', () => {
           blue: 'text-blue-500',
         },
       },
-      compoundVariants: [{ color: 'red', class: 'font-normal' }],
+      compoundVariants: [
+        { color: 'red', class: 'font-normal' },
+      ],
     });
 
     expect(button({ color: 'red' })).toBe('text-red-500 font-normal');

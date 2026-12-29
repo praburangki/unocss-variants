@@ -22,7 +22,13 @@ describe('uv (compound slots)', () => {
     // with default values
     const { base, item, prev, next, cursor } = pagination();
 
-    expect(base()).toHaveClass(['flex', 'flex-wrap', 'relative', 'gap-1', 'max-w-fit']);
+    expect(base()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'relative',
+      'gap-1',
+      'max-w-fit',
+    ]);
     expect(item()).toHaveClass(['flex', 'flex-wrap', 'truncate']);
     expect(prev()).toHaveClass(['flex', 'flex-wrap', 'truncate']);
     expect(next()).toHaveClass(['flex', 'flex-wrap', 'truncate']);
@@ -75,10 +81,37 @@ describe('uv (compound slots)', () => {
     // with default values
     const { base, item, prev, next, cursor } = pagination();
 
-    expect(base()).toHaveClass(['flex', 'flex-wrap', 'relative', 'gap-1', 'max-w-fit']);
-    expect(item()).toHaveClass(['flex', 'flex-wrap', 'truncate', 'w-7', 'h-7', 'text-xs']);
-    expect(prev()).toHaveClass(['flex', 'flex-wrap', 'truncate', 'w-7', 'h-7', 'text-xs']);
-    expect(next()).toHaveClass(['flex', 'flex-wrap', 'truncate', 'w-7', 'h-7', 'text-xs']);
+    expect(base()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'relative',
+      'gap-1',
+      'max-w-fit',
+    ]);
+    expect(item()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'truncate',
+      'w-7',
+      'h-7',
+      'text-xs',
+    ]);
+    expect(prev()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'truncate',
+      'w-7',
+      'h-7',
+      'text-xs',
+    ]);
+    expect(next()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'truncate',
+      'w-7',
+      'h-7',
+      'text-xs',
+    ]);
     expect(cursor()).toHaveClass(['absolute', 'flex', 'overflow-visible']);
   });
 
@@ -120,10 +153,37 @@ describe('uv (compound slots)', () => {
       size: 'xs',
     });
 
-    expect(base()).toHaveClass(['flex', 'flex-wrap', 'relative', 'gap-1', 'max-w-fit']);
-    expect(item()).toHaveClass(['flex', 'flex-wrap', 'truncate', 'w-7', 'h-7', 'text-xs']);
-    expect(prev()).toHaveClass(['flex', 'flex-wrap', 'truncate', 'w-7', 'h-7', 'text-xs']);
-    expect(next()).toHaveClass(['flex', 'flex-wrap', 'truncate', 'w-7', 'h-7', 'text-xs']);
+    expect(base()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'relative',
+      'gap-1',
+      'max-w-fit',
+    ]);
+    expect(item()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'truncate',
+      'w-7',
+      'h-7',
+      'text-xs',
+    ]);
+    expect(prev()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'truncate',
+      'w-7',
+      'h-7',
+      'text-xs',
+    ]);
+    expect(next()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'truncate',
+      'w-7',
+      'h-7',
+      'text-xs',
+    ]);
     expect(cursor()).toHaveClass(['absolute', 'flex', 'overflow-visible']);
   });
 
@@ -260,10 +320,37 @@ describe('uv (compound slots)', () => {
     // with default values
     const { base, item, prev, next, cursor } = pagination();
 
-    expect(base()).toHaveClass(['flex', 'flex-wrap', 'relative', 'gap-1', 'max-w-fit']);
-    expect(item()).toHaveClass(['flex', 'flex-wrap', 'truncate', 'w-7', 'h-7', 'text-xs']);
-    expect(prev()).toHaveClass(['flex', 'flex-wrap', 'truncate', 'w-7', 'h-7', 'text-xs']);
-    expect(next()).toHaveClass(['flex', 'flex-wrap', 'truncate', 'w-7', 'h-7', 'text-xs']);
+    expect(base()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'relative',
+      'gap-1',
+      'max-w-fit',
+    ]);
+    expect(item()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'truncate',
+      'w-7',
+      'h-7',
+      'text-xs',
+    ]);
+    expect(prev()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'truncate',
+      'w-7',
+      'h-7',
+      'text-xs',
+    ]);
+    expect(next()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'truncate',
+      'w-7',
+      'h-7',
+      'text-xs',
+    ]);
     expect(cursor()).toHaveClass(['absolute', 'flex', 'overflow-visible']);
   });
 
@@ -318,10 +405,37 @@ describe('uv (compound slots)', () => {
       isBig: true,
     });
 
-    expect(base()).toHaveClass(['flex', 'flex-wrap', 'relative', 'gap-1', 'max-w-fit']);
-    expect(item()).toHaveClass(['flex', 'flex-wrap', 'truncate', 'w-7', 'h-7', 'text-xs']);
-    expect(prev()).toHaveClass(['flex', 'flex-wrap', 'truncate', 'w-7', 'h-7', 'text-xs']);
-    expect(next()).toHaveClass(['flex', 'flex-wrap', 'truncate', 'w-7', 'h-7', 'text-xs']);
+    expect(base()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'relative',
+      'gap-1',
+      'max-w-fit',
+    ]);
+    expect(item()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'truncate',
+      'w-7',
+      'h-7',
+      'text-xs',
+    ]);
+    expect(prev()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'truncate',
+      'w-7',
+      'h-7',
+      'text-xs',
+    ]);
+    expect(next()).toHaveClass([
+      'flex',
+      'flex-wrap',
+      'truncate',
+      'w-7',
+      'h-7',
+      'text-xs',
+    ]);
     expect(cursor()).toHaveClass(['absolute', 'flex', 'overflow-visible']);
   });
 });

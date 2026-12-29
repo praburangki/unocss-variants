@@ -14,7 +14,11 @@ function compileVariants(variants: AnyRecord, variantKeys: Array<string>): Array
     const key = variantKeys[i];
     const values = variants[key];
 
-    compiledVariants.push({ key, values, isEmpty: isEmptyObject(values) });
+    compiledVariants.push({
+      key,
+      values,
+      isEmpty: isEmptyObject(values),
+    });
   }
 
   return compiledVariants;
@@ -100,14 +104,19 @@ export function resolveOptions(options: AnyRecord): ResolvedOptions {
   } = options;
 
   const hasSlots = options.slots !== undefined;
-  const base = extend?.base ? cx(extend.base, options?.base) : options?.base;
+  const base = extend?.base
+    ? cx(extend.base, options?.base)
+    : options?.base;
   const variants
     = extend?.variants && !isEmptyObject(extend.variants)
       ? mergeObjects(variantsProps, extend.variants)
       : variantsProps;
   const defaultVariants
     = extend?.defaultVariants && !isEmptyObject(extend.defaultVariants)
-      ? { ...extend.defaultVariants, ...defaultVariantsProps }
+      ? {
+          ...extend.defaultVariants,
+          ...defaultVariantsProps,
+        }
       : defaultVariantsProps;
 
   const isExtendedSlotsEmpty = !extend?.slots || isEmptyObject(extend.slots);
@@ -198,7 +207,9 @@ export function compileResolvedOptions(resolved: ResolvedOptions): ResolvedOptio
   resolved.compiledCompoundSlots = compileCompoundSlots(resolved.compoundSlots);
   resolved.compiledCompoundSlotsBySlot = indexCompoundSlotsBySlot(resolved.compiledCompoundSlots);
   resolved.slotKeys
-    = resolved.slots && typeof resolved.slots === 'object' ? Object.keys(resolved.slots) : [];
+    = resolved.slots && typeof resolved.slots === 'object'
+      ? Object.keys(resolved.slots)
+      : [];
 
   return resolved;
 }

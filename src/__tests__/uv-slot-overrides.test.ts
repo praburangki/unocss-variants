@@ -273,8 +273,21 @@ describe('uv (slot overrides)', () => {
       slots: {
         base: 'inline-flex',
         tabList: ['flex'],
-        tab: ['z-0', 'w-full', 'px-3', 'py-1', 'flex', 'group', 'relative'],
-        tabContent: ['relative', 'z-10', 'text-inherit', 'whitespace-nowrap'],
+        tab: [
+          'z-0',
+          'w-full',
+          'px-3',
+          'py-1',
+          'flex',
+          'group',
+          'relative',
+        ],
+        tabContent: [
+          'relative',
+          'z-10',
+          'text-inherit',
+          'whitespace-nowrap',
+        ],
         cursor: ['absolute', 'z-0', 'bg-white'],
         panel: ['py-3', 'px-1', 'outline-none'],
       },
@@ -367,7 +380,12 @@ describe('uv (slot overrides)', () => {
       'rounded-sm',
     ]);
     expect(tabList()).toHaveClass(['flex', 'rounded-md']);
-    expect(cursor()).toHaveClass(['absolute', 'z-0', 'bg-white', 'rounded-sm']);
+    expect(cursor()).toHaveClass([
+      'absolute',
+      'z-0',
+      'bg-white',
+      'rounded-sm',
+    ]);
   });
 
   it('overrides default classes when compoundSlots variants match', () => {
@@ -375,8 +393,21 @@ describe('uv (slot overrides)', () => {
       slots: {
         base: 'inline-flex',
         tabList: ['flex'],
-        tab: ['z-0', 'w-full', 'px-3', 'py-1', 'flex', 'group', 'relative'],
-        tabContent: ['relative', 'z-10', 'text-inherit', 'whitespace-nowrap'],
+        tab: [
+          'z-0',
+          'w-full',
+          'px-3',
+          'py-1',
+          'flex',
+          'group',
+          'relative',
+        ],
+        tabContent: [
+          'relative',
+          'z-10',
+          'text-inherit',
+          'whitespace-nowrap',
+        ],
         cursor: ['absolute', 'z-0', 'bg-white'],
         panel: ['py-3', 'px-1', 'outline-none'],
       },
@@ -470,7 +501,13 @@ describe('uv (slot overrides)', () => {
       'rounded-none',
     ]);
     expect(tabList()).toHaveClass(['flex', 'rounded-md', 'rounded-none']);
-    expect(cursor()).toHaveClass(['absolute', 'z-0', 'bg-white', 'rounded-sm', 'rounded-none']);
+    expect(cursor()).toHaveClass([
+      'absolute',
+      'z-0',
+      'bg-white',
+      'rounded-sm',
+      'rounded-none',
+    ]);
   });
 
   it('applies slot-level overrides to compoundVariants', () => {
