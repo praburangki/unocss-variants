@@ -23,10 +23,6 @@ function applyOverride(core: string | undefined, props?: AnyRecord): string | un
   return cx(core, classVal, classNameVal);
 }
 
-const variantClassesScratch: Array<any> = [];
-const compoundClassesScratch: Array<any> = [];
-const slotClassesScratch: Array<any> = [];
-
 /**
  * `record[key]`, with inherited `Object.prototype` members read as unset, so a
  * variant named `toString` or `constructor` resolves like any other. Only
@@ -120,7 +116,11 @@ function getVariantValue(variant: CompiledVariant, defaultVariants: AnyRecord, p
     return null;
   }
 
-  const variantProp = readOwn(slotProps, variant.key) ?? readOwn(props, variant.key);
+  const slotProp = readOwn(slotProps, variant.key);
+  // Only `undefined` falls back to props, so a slot-level `null` drops the variant.
+  const variantProp = slotProp === undefined
+    ? readOwn(props, variant.key)
+    : slotProp;
 
   if (variantProp === null) {
     return null;
@@ -162,9 +162,8 @@ function pushCompoundClassForSlot(result: Array<any>, slotKey: string, classValu
 }
 
 function getVariantClassNames(variants: Array<CompiledVariant>, defaultVariants: AnyRecord, props?: AnyRecord): Array<any> {
-  const result = variantClassesScratch;
-
-  result.length = 0;
+  // Local, not shared: a prop getter can render another component mid-loop.
+  const result: Array<any> = [];
 
   for (let i = 0; i < variants.length; i++) {
     const value = getVariantValue(variants[i], defaultVariants, props);
@@ -178,9 +177,7 @@ function getVariantClassNames(variants: Array<CompiledVariant>, defaultVariants:
 }
 
 function getCompoundVariantClasses(compoundVariants: Array<CompiledCompoundVariant>, completeProps: AnyRecord): Array<any> {
-  const result = compoundClassesScratch;
-
-  result.length = 0;
+  const result: Array<any> = [];
 
   for (let i = 0; i < compoundVariants.length; i++) {
     const compoundVariant = compoundVariants[i];
@@ -400,10 +397,7 @@ function createSlotsResolver(resolved: ResolvedOptions): RuntimeComponent {
   const computeSlot = (slot: number, state: InvocationState): string | undefined => {
     const slotKey = slotKeys![slot];
     const { variantValues, completeProps } = state;
-    const result = slotClassesScratch;
-
-    result.length = 0;
-    result.push(slots[slotKey]);
+    const result: Array<any> = [slots[slotKey]];
 
     for (let i = 0; i < variantValues.length; i++) {
       const variantValue = variantValues[i];
